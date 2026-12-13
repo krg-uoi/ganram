@@ -4,7 +4,6 @@ import numpy as np
 import pandas as pd
 from scipy.interpolate import interp1d
 from scipy import integrate
-import helpers as hlp
 
 
 # the 'deriv' parameter in savgol_filter() is used in conjuction with the
@@ -254,6 +253,7 @@ def norm_peak(y, x, peak, closest=True):
     normalized to the maximum value of y between these x-array values.
     """
     # check if the x-array is sorted
+    import helpers as hlp
     if not hlp.is_sorted(x, sort_order='both'):
         raise ValueError("Array 'x' is not sorted.")
     # check if y and x are of same length
@@ -284,6 +284,7 @@ def norm_area(y, x, x_range, closest=True):
     # check the sort order of x and make sure that the calculated integral
     # will have the correct sign for x either ascending and descending
     # (result of integrate.simps() has the opposite sign)
+    import helpers as hlp
     if hlp.is_sorted(x, sort_order='ascending'):
         sort = 1
     elif hlp.is_sorted(x, sort_order='descending'):

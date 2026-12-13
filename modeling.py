@@ -1946,6 +1946,30 @@ class PLS:
 
 
 ##########################################
+def confidence_ellipse_props(x, y, conf=0.95):
+    """Return center, major and minor diameters, and angle in degrees.
+
+    Estimate the bivariate Gaussian probability ellipse at coverage conf
+    using the sample covariance. Angle is counterclockwise from the x-axis.
+    """
+    x, y = np.asarray(x, dtype=float), np.asarray(y, dtype=float)
+    if x.ndim != 1 or x.shape != y.shape or x.size < 3:
+        raise ValueError("Expected at least three paired 1-D observations")
+    if not (np.isfinite(x).all() and np.isfinite(y).all()):
+        raise ValueError("Coordinates must be finite")
+    if not 0 < conf < 1:
+        raise ValueError("conf must lie strictly between 0 and 1")
+
+    values, vectors = np.linalg.eigh(np.cov(x, y))
+    if values[0] <= np.finfo(float).eps * values[1]:
+        raise ValueError("A nondegenerate ellipse requires noncollinear points")
+
+    # The chi-square quantile for two degrees of freedom is -2 log(1-conf).
+    minor, major = 2 * np.sqrt(values * (-2 * np.log1p(-conf)))
+    angle = np.degrees(np.arctan2(vectors[1, 1], vectors[0, 1])) % 180
+    return (x.mean(), y.mean()), major, minor, angle
+
+
 def _confidence_ellipse(
     x,
     y,
